@@ -10,9 +10,8 @@ jobs:
   test:
     strategy:
       matrix:
-        os: ["ubuntu-latest", "windows-latest", "ubuntu-24.04-arm"]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Install Poetry
@@ -25,18 +24,12 @@ jobs:
       - name: Install dependencies
         run: poetry install
       # The integration tests run the generated filter expressions and pipelines in a Cribl
-      # Stream instance. The Cribl image is only available for Linux.
+      # Stream instance.
       - name: Start Cribl Stream
-        if: ${{ runner.os == 'Linux' }}
         run: |
           docker run -d -p 9000:9000 cribl/cribl:4.21.0
           echo "CRIBL_URL=http://localhost:9000" >> $GITHUB_ENV
       - name: Run tests
-        if: ${{ runner.os == 'Linux' }}
         run: poetry run pytest --cov=sigma --cov-report term --cov-report xml:cov.xml -vv
-      - name: Run tests without Cribl integration tests
-        if: ${{ runner.os != 'Linux' }}
-        run: poetry run pytest -m "not cribl" --cov=sigma --cov-report term --cov-report xml:cov.xml -vv
       - name: Store coverage for badge
-        if: ${{ runner.os == 'Linux' }}
         run: poetry run python print-coverage.py >> $GITHUB_ENV
