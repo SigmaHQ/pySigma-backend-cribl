@@ -1,0 +1,57 @@
+name: Test
+on:
+  push:
+    branches: [ "*" ]
+  pull_request:
+    branches: [ "*" ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: ["ubuntu-latest", "windows-latest", "ubuntu-24.04-arm"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: poetry
+      - name: Install dependencies
+        run: poetry install
+      - name: Run tests
+        run: poetry run pytest --cov=sigma --cov-report term --cov-report xml:cov.xml -vv
+      - name: Store coverage for badge
+        if: ${{ runner.os == 'Linux' }}
+        run: poetry run python print-coverage.py >> $GITHUB_ENV
+      - name: Run Sigma CLI integration test
+        run: sh 'tests/test_sigma_cli_integration_cribl.sh'
+
+  cribl-integration:
+    # Runs the generated filter expressions and pipelines in a Cribl Stream instance.
+    runs-on: ubuntu-latest
+    services:
+      cribl:
+        image: cribl/cribl:4.21.0
+        ports:
+          - 9000:9000
+    env:
+      CRIBL_URL: http://localhost:9000
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: poetry
+      - name: Install dependencies
+        run: poetry install
+      - name: Run Cribl integration tests
+        run: poetry run pytest -m cribl -vv -rs
