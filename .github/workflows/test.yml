@@ -24,32 +24,19 @@ jobs:
           cache: poetry
       - name: Install dependencies
         run: poetry install
+      # The integration tests run the generated filter expressions and pipelines in a Cribl
+      # Stream instance. The Cribl image is only available for Linux.
+      - name: Start Cribl Stream
+        if: ${{ runner.os == 'Linux' }}
+        run: |
+          docker run -d -p 9000:9000 cribl/cribl:4.21.0
+          echo "CRIBL_URL=http://localhost:9000" >> $GITHUB_ENV
       - name: Run tests
+        if: ${{ runner.os == 'Linux' }}
         run: poetry run pytest --cov=sigma --cov-report term --cov-report xml:cov.xml -vv
+      - name: Run tests without Cribl integration tests
+        if: ${{ runner.os != 'Linux' }}
+        run: poetry run pytest -m "not cribl" --cov=sigma --cov-report term --cov-report xml:cov.xml -vv
       - name: Store coverage for badge
         if: ${{ runner.os == 'Linux' }}
         run: poetry run python print-coverage.py >> $GITHUB_ENV
-
-  cribl-integration:
-    # Runs the generated filter expressions and pipelines in a Cribl Stream instance.
-    runs-on: ubuntu-latest
-    services:
-      cribl:
-        image: cribl/cribl:4.21.0
-        ports:
-          - 9000:9000
-    env:
-      CRIBL_URL: http://localhost:9000
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install Poetry
-        run: pipx install poetry
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-          cache: poetry
-      - name: Install dependencies
-        run: poetry install
-      - name: Run Cribl integration tests
-        run: poetry run pytest -m cribl -vv -rs
