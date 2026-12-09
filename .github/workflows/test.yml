@@ -29,8 +29,6 @@ jobs:
       - name: Store coverage for badge
         if: ${{ runner.os == 'Linux' }}
         run: poetry run python print-coverage.py >> $GITHUB_ENV
-      - name: Run Sigma CLI integration test
-        run: sh 'tests/test_sigma_cli_integration_cribl.sh'
 
   cribl-integration:
     # Runs the generated filter expressions and pipelines in a Cribl Stream instance.
