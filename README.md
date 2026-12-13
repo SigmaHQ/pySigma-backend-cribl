@@ -1,4 +1,4 @@
-![Tests](https://github.com/thomaspatzke/pySigma-backend-cribl/actions/workflows/test.yml/badge.svg)
+![Tests](https://github.com/SigmaHQ/pySigma-backend-cribl/actions/workflows/test.yml/badge.svg)
 ![Status](https://img.shields.io/badge/Status-pre--release-orange)
 
 # pySigma Cribl Backend
