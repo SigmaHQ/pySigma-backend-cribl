@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "pySigma-backend-cribl"
-version = "0.1.0"
+version = "0.0.1"
 description = "pySigma Cribl backend"
 readme = "README.md"
 authors = ["Thomas Patzke <thomas@patzke.org>"]
